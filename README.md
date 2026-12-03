@@ -1,5 +1,7 @@
 # Placement Data Analysis Dashboard
 
+**Live demo:** [placement-data-analysis.vercel.app](https://placement-data-analysis.vercel.app)
+
 A simple and clean web-based dashboard for analyzing placement data from multiple years.
 
 ## Features
@@ -27,10 +29,10 @@ A simple and clean web-based dashboard for analyzing placement data from multipl
 ## Files
 
 - `index.html` - Main dashboard application
+- `index.css` - Dashboard styles
 - `2024.csv` - 2024 placement data
 - `2025.csv` - 2025 placement data
 - `2026.csv` - 2026 placement data
-- `col.txt` - Column definitions
 - `.gitignore` - Git ignore rules
 - `README.md` - This file
 
