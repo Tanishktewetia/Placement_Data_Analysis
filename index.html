@@ -13,16 +13,32 @@
     <div class="topbar-inner">
       <div class="brand">
         <h1>Placement Data Analysis</h1>
-        <p class="subtitle">Campus recruitment drives, offers and salaries &middot; batches 2024&ndash;2026</p>
+        <p class="subtitle">Campus recruitment drives, offers and salaries &middot; <span id="subtitleYears">batches 2024&ndash;2026</span></p>
       </div>
-      <div class="segmented" role="radiogroup" aria-label="Batch" id="batchGroup">
-        <button type="button" role="radio" data-batch="all" aria-checked="true">All batches</button>
-        <button type="button" role="radio" data-batch="2024" aria-checked="false">2024</button>
-        <button type="button" role="radio" data-batch="2025" aria-checked="false">2025</button>
-        <button type="button" role="radio" data-batch="2026" aria-checked="false">2026</button>
+      <div class="topbar-actions">
+        <div class="segmented" role="radiogroup" aria-label="Batch" id="batchGroup">
+          <button type="button" role="radio" data-batch="all" aria-checked="true">All batches</button>
+          <button type="button" role="radio" data-batch="2024" aria-checked="false">2024</button>
+          <button type="button" role="radio" data-batch="2025" aria-checked="false">2025</button>
+          <button type="button" role="radio" data-batch="2026" aria-checked="false">2026</button>
+        </div>
+        <button type="button" class="btn btn-upload" id="openUpload">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 10.5V2.5M4.5 6 8 2.5 11.5 6M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Upload CSV
+        </button>
       </div>
     </div>
   </header>
+
+  <div class="dataset-banner" id="datasetBanner" hidden>
+    <div class="dataset-banner-inner">
+      <p id="datasetText"></p>
+      <div class="dataset-actions">
+        <button type="button" class="btn btn-small" id="editUpload">Edit files</button>
+        <button type="button" class="btn btn-small btn-ghost" id="useBundled">Back to original data</button>
+      </div>
+    </div>
+  </div>
 
   <section class="filters" aria-label="Filters">
     <div class="filters-inner">
@@ -177,7 +193,7 @@
 
     <section class="card about" aria-label="About this data">
       <h2>About this data</h2>
-      <p>Built from three raw exports (<code>data/raw/2024.csv</code>, <code>2025.csv</code>, <code>2026.csv</code>) by <code>scripts/normalize.py</code>. That script fixes rows where commas inside a value split it across columns, merges company names spelled differently, standardises tiers, roles, salaries and dates, and drops exact duplicate rows. It never fills in a number the source didn't contain: unrecoverable values are left blank and the row is flagged.</p>
+      <p id="aboutSource">Built from three raw exports (<code>data/raw/2024.csv</code>, <code>2025.csv</code>, <code>2026.csv</code>) by <code>scripts/normalize.py</code>. That script fixes rows where commas inside a value split it across columns, merges company names spelled differently, standardises tiers, roles, salaries and dates, and drops exact duplicate rows. It never fills in a number the source didn't contain: unrecoverable values are left blank and the row is flagged.</p>
       <ul class="about-list" id="aboutFlags"></ul>
       <p class="muted">Selection rate = students selected &divide; students applied, counted only over drives where both numbers are known. CTC of &ldquo;0&rdquo;, &ldquo;NIL&rdquo; or &ldquo;NA&rdquo; in the source counts as not disclosed.</p>
     </section>
@@ -191,6 +207,55 @@
     <form method="dialog"><button class="btn">Close</button></form>
   </dialog>
 
+  <dialog id="uploadDialog" class="dialog dialog-wide" aria-labelledby="uploadTitle">
+    <form method="dialog" class="upload-form" id="uploadForm">
+      <h2 id="uploadTitle">Use your own placement data</h2>
+      <p>Add one or more CSV files. They are cleaned in this browser with the same rules as the bundled data. <strong>Nothing is uploaded to a server</strong>; the files stay on this device.</p>
+
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept=".csv,.tsv,.txt,text/csv" multiple class="visually-hidden">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><strong>Drop CSV files here</strong> or <span class="link">choose files</span></span>
+        <span class="dropzone-hint">One file per batch works best, for example <code>2027.csv</code>. Up to 10&nbsp;MB each.</span>
+      </label>
+
+      <ul class="file-list" id="fileList" aria-live="polite"></ul>
+
+      <fieldset class="mode-choice">
+        <legend>How should these files be used?</legend>
+        <label class="radio"><input type="radio" name="uploadMode" value="replace" checked> <span><strong>Show only my files</strong><small>The dashboard shows just the drives in your files.</small></span></label>
+        <label class="radio"><input type="radio" name="uploadMode" value="add"> <span><strong>Add to the bundled data</strong><small>Your drives are combined with the 2024&ndash;2026 data; exact duplicates are dropped.</small></span></label>
+      </fieldset>
+
+      <details class="column-help">
+        <summary>Which columns can my file have?</summary>
+        <p>The placement cell&rsquo;s export (<em>Company Name, Date of Visit, Role, Category, CTC, Eligibility Percentage, Student Applied, Student Selected</em>) is read exactly like the bundled files, including the repair of rows split by stray commas. Any other file is read by column name, in any order. Only <strong>Company</strong> is required.</p>
+        <table class="column-table">
+          <thead><tr><th scope="col">Column</th><th scope="col">Also recognised as</th><th scope="col">Example values</th></tr></thead>
+          <tbody>
+            <tr><td>Batch</td><td>Year, Passing year</td><td>2027 (asked for if missing)</td></tr>
+            <tr><td>Company</td><td>Company Name, Organisation, Employer</td><td>Example Systems</td></tr>
+            <tr><td>Visit Date</td><td>Date, Date of Visit, Drive date</td><td>14-08-2026, 14/08/26, 2026-08-14, 14 Aug 2026</td></tr>
+            <tr><td>Role</td><td>Job title, Designation, Profile</td><td>Software Engineer</td></tr>
+            <tr><td>Category</td><td>or separate Level, Tier, Offer Type columns</td><td>Level 3 - Super Dream (Placement)</td></tr>
+            <tr><td>CTC (LPA)</td><td>CTC, Package, Salary</td><td>12.5, 6-8 LPA, &#8377;12,00,000, NA</td></tr>
+            <tr><td>Eligibility (%)</td><td>Eligibility, Cutoff</td><td>70, 70%</td></tr>
+            <tr><td>Students Applied</td><td>Applied, Applicants, Registered</td><td>420</td></tr>
+            <tr><td>Students Selected</td><td>Selected, Offers, Hired, Placed</td><td>9</td></tr>
+          </tbody>
+        </table>
+        <p class="muted">Comma, semicolon and tab separated files all work. Excel files need to be saved as CSV first. The dashboard&rsquo;s own <em>Download CSV</em> file can be uploaded again as it is.</p>
+        <button type="button" class="btn btn-small" id="downloadTemplate">Download a template CSV</button>
+      </details>
+
+      <div class="dialog-actions">
+        <button type="submit" class="btn btn-ghost" value="cancel" formnovalidate>Cancel</button>
+        <button type="button" class="btn btn-primary" id="applyUpload" disabled>Show drives</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="drop-overlay" id="dropOverlay" hidden><p>Drop CSV files to use your own data</p></div>
   <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
   <div class="loading" id="loading">Loading placement data&hellip;</div>
 

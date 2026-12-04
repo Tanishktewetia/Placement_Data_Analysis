@@ -72,6 +72,24 @@ Responsive down to phone width, dark mode that follows your system, a sortable t
 
 <img src="docs/assets/divider.svg" width="100%" alt="">
 
+## 📤 Use your own data
+
+Have the export for a newer batch, or another college's numbers? Click **Upload CSV** (or drop files anywhere on the page). Every chart, filter and KPI then runs on your files, either on their own or added to the bundled 2024–2026 data.
+
+- **Private.** Files are cleaned in your browser by [`normalize.js`](normalize.js) and never leave your device. The dashboard remembers them for your next visit until you click *Back to original data*.
+- **Same cleaning rules.** `normalize.js` applies the same rules as `scripts/normalize.py`, including the repair of comma-split rows in the placement cell's export. [`scripts/check_normalizer.mjs`](scripts/check_normalizer.mjs) checks that both produce identical output on the bundled files.
+- **Flexible columns.** Any other CSV is read by column name, in any order. It can be comma-, semicolon- or tab-separated, and it accepts dates like `14/08/26` or `14 Aug 2026` and salaries like `6-8 LPA` or `₹12,00,000`. Only a **Company** column is required. If there's no batch column, the dialog asks for one.
+- **Round-trips.** The dashboard's own *Download CSV* file can be uploaded again unchanged, and the dialog offers a template to start from.
+
+<table>
+<tr>
+<td width="55%"><img src="docs/screenshots/08-upload.webp" alt="Upload dialog with a placement-cell export and a second file that is asking which batch it belongs to"><p align="center"><sub><b>Upload dialog</b>: each file is checked before anything changes</sub></p></td>
+<td width="45%"><img src="docs/screenshots/09-custom-data.webp" alt="Dashboard showing uploaded data, with a banner naming the files and buttons to edit them or go back to the original data"><p align="center"><sub><b>Your data</b>: batches, charts and KPIs follow the files</sub></p></td>
+</tr>
+</table>
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
+
 ## 🖼️ Screenshots
 
 <table>
@@ -192,6 +210,12 @@ python3 scripts/normalize.py
 
 It prints a short report (records, companies, how many rows each data note applies to) and rewrites `data/placements.json` and `data/placements_clean.csv`.
 
+**Changed a cleaning rule?** Make the same change in `normalize.js` (used for uploads in the browser), then confirm that the two still agree (Node 18+):
+
+```bash
+python3 scripts/normalize.py && node scripts/check_normalizer.mjs
+```
+
 **Deploying:** the site is plain static files. Every push to `main` deploys to [placement-data-analysis.vercel.app](https://placement-data-analysis.vercel.app) through Vercel; any static host works.
 
 <details>
@@ -202,13 +226,15 @@ It prints a short report (records, companies, how many rows each data note appli
 ```
 index.html                 Page layout: filters, KPI tiles, chart cards, table, tier guide
 index.css                  Styles, responsive layout, light and dark themes
-app.js                     Loads the dataset, filters, aggregates, renders, exports CSV
+app.js                     Loads the dataset, filters, aggregates, renders, exports CSV, handles uploads
+normalize.js               In-browser cleaner for uploaded CSVs (same rules as normalize.py)
 data/
   raw/2024.csv …           Original exports, untouched
   placements.json          Cleaned dataset the site loads (dictionary-encoded, 116 KB)
   placements_clean.csv     The same data as a flat CSV for Excel or Sheets
 scripts/
   normalize.py             The cleaning script (Python 3 standard library)
+  check_normalizer.mjs     Checks normalize.js against normalize.py's output
 docs/
   assets/                  README banner, divider, architecture diagram, animated tour
   screenshots/             README screenshots
@@ -226,7 +252,7 @@ No frameworks, no chart library, no CDN. Charts are plain HTML and CSS, which ke
 
 ## 🤝 Contributing
 
-Found a wrong number or a company that should be merged? [Open an issue](https://github.com/Tanishktewetia/Placement_Data_Analysis/issues) with the batch, the company and what you expected. For data fixes, edit the file in `data/raw/` (or the alias table in `scripts/normalize.py`), run the script, and include the regenerated `data/` files in your pull request.
+Found a wrong number or a company that should be merged? [Open an issue](https://github.com/Tanishktewetia/Placement_Data_Analysis/issues) with the batch, the company and what you expected. For data fixes, edit the file in `data/raw/` (or the alias table in `scripts/normalize.py`), run the script, and include the regenerated `data/` files in your pull request. If you change a cleaning rule, change it in `normalize.js` too and run `node scripts/check_normalizer.mjs`.
 
 ## License
 

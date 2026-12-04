@@ -1,6 +1,8 @@
 /* Placement Data Analysis dashboard.
  * Loads the normalized dataset (data/placements.json, built by scripts/normalize.py),
  * filters it in a single pass on every change and redraws only what changed.
+ * People can swap in their own CSV files; those are cleaned in the browser by normalize.js
+ * (loaded on demand) and kept in localStorage, never sent anywhere.
  */
 (() => {
   'use strict';
@@ -17,6 +19,11 @@
     chartMonth: $('chartMonth'), thead: document.querySelector('#table thead'), tbody: $('tbody'),
     tableCount: $('tableCount'), showMore: $('showMore'), exportCsv: $('exportCsv'),
     tooltip: $('tooltip'), loading: $('loading'), aboutFlags: $('aboutFlags'), tierList: $('tierList'),
+    subtitleYears: $('subtitleYears'), aboutSource: $('aboutSource'),
+    datasetBanner: $('datasetBanner'), datasetText: $('datasetText'), editUpload: $('editUpload'), useBundled: $('useBundled'),
+    openUpload: $('openUpload'), uploadDialog: $('uploadDialog'), uploadForm: $('uploadForm'), fileInput: $('fileInput'),
+    dropzone: $('dropzone'), fileList: $('fileList'), applyUpload: $('applyUpload'), downloadTemplate: $('downloadTemplate'),
+    dropOverlay: $('dropOverlay'),
   };
 
   const PAGE = 100;
@@ -25,8 +32,9 @@
   const CTC_BANDS = [[0, 4, '< 4'], [4, 6, '4–6'], [6, 8, '6–8'], [8, 10, '8–10'], [10, 15, '10–15'], [15, 25, '15–25'], [25, Infinity, '25+']];
   const NUMERIC_SORT = new Set(['ctc', 'elig', 'applied', 'selected', 'rate', 'level']);
 
-  let ALL = [];          // decoded records
-  let FLAGS = [];        // flag labels
+  let BUNDLED = [];      // records from data/placements.json
+  let ALL = [];          // records currently shown (bundled, uploaded, or both)
+  let custom = null;     // { mode: 'replace' | 'add', files: [{ name, year, text }] } when uploads are in use
   let view = [];         // filtered + sorted
   let shown = PAGE;
   const state = { batch: 'all', q: '', tier: '', offer: '', family: '', ctcMin: null, ctcMax: null, score: null, hideInterns: false, onlyHired: false, sort: 'date', dir: -1 };
@@ -44,9 +52,9 @@
     return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
   }
   function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
-  const tierKey = (r) => (r.level ? `${r.level}|${r.tier}` : '0|Uncategorised');
+  const tierKey = (r) => `${r.level || 0}|${r.tier || 'Uncategorised'}`;
   const tierName = (key) => { const [l, n] = key.split('|'); return l === '0' ? n : `L${l} · ${n}`; };
-  const fmtDate = (iso) => { const [y, m, d] = iso.split('-'); return `${+d} ${MONTHS[+m - 1]} ${y}`; };
+  const fmtDate = (iso) => { if (!iso) return null; const [y, m, d] = iso.split('-'); return `${+d} ${MONTHS[+m - 1]} ${y}`; };
 
   // ------------------------------------------------------------- load
   async function load() {
@@ -54,15 +62,18 @@
     if (!res.ok) throw new Error(`data/placements.json: HTTP ${res.status}`);
     const data = await res.json();
     const f = Object.fromEntries(data.fields.map((k, i) => [k, i]));
-    FLAGS = data.flags;
-    ALL = data.rows.map((row, i) => {
-      const r = {
-        id: i,
-        year: row[f.year], company: data.companies[row[f.company]], date: row[f.date], role: row[f.role],
-        family: row[f.family], level: row[f.level], tier: row[f.tier], offer: row[f.offer], intern: !!row[f.intern],
-        ctc: row[f.ctc], ctcLabel: row[f.ctcLabel], elig: row[f.elig], applied: row[f.applied], selected: row[f.selected],
-        flags: row[f.flags],
-      };
+    BUNDLED = data.rows.map((row) => ({
+      year: row[f.year], company: data.companies[row[f.company]], date: row[f.date], role: row[f.role],
+      family: row[f.family], level: row[f.level], tier: row[f.tier], offer: row[f.offer], intern: !!row[f.intern],
+      ctc: row[f.ctc], ctcLabel: row[f.ctcLabel], elig: row[f.elig], applied: row[f.applied], selected: row[f.selected],
+      flags: row[f.flags].map((i) => data.flags[i]),
+    }));
+  }
+
+  /** Add the derived fields the filters and charts use. */
+  function ingest(records) {
+    return records.map((src, i) => {
+      const r = { ...src, id: i };
       r.rate = r.applied > 0 && r.selected != null ? (r.selected / r.applied) * 100 : null;
       r.tierKey = tierKey(r);
       r.hay = `${r.company} ${r.role}`.toLowerCase();
@@ -79,6 +90,7 @@
       families.set(r.family, (families.get(r.family) || 0) + 1);
     }
     const tierKeys = [...tiers.keys()].sort(tierSort);
+    el.tier.length = 1; el.family.length = 1;   // keep the "All …" option, drop the rest
     el.tier.insertAdjacentHTML('beforeend', tierKeys.map((k) => `<option value="${esc(k)}">${esc(tierName(k))}</option>`).join(''));
     const famOrder = [...families.keys()].sort((a, b) => (a === 'Other') - (b === 'Other') || a.startsWith('Unspecified') - b.startsWith('Unspecified') || families.get(b) - families.get(a));
     el.family.insertAdjacentHTML('beforeend', famOrder.map((k) => `<option value="${esc(k)}">${esc(k)}</option>`).join(''));
@@ -89,14 +101,24 @@
       return `<dt>${l === '0' ? '—' : `Level ${l}`}</dt><dd>${esc(n)}</dd><dd class="med">${m == null ? '–' : `${fmtCtc(m)} LPA`}</dd>`;
     }).join('');
 
-    el.aboutFlags.innerHTML = FLAGS.map((label, i) => {
-      const n = ALL.reduce((c, r) => c + (r.flags.includes(i) ? 1 : 0), 0);
-      return `<li><strong>${n}</strong> ${esc(label.charAt(0).toLowerCase() + label.slice(1))}</li>`;
-    }).join('');
+    const flagCounts = new Map();
+    for (const r of ALL) for (const fl of r.flags) flagCounts.set(fl, (flagCounts.get(fl) || 0) + 1);
+    el.aboutFlags.innerHTML = [...flagCounts.keys()].sort().map((label) =>
+      `<li><strong>${fmt(flagCounts.get(label))}</strong> ${esc(/^[A-Z][a-z]/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label)}</li>`).join('');
+
+    // batch switcher and subtitle follow whichever years are loaded
+    const years = [...new Set(ALL.map((r) => r.year))].sort((a, b) => a - b);
+    el.batchGroup.innerHTML = [['all', 'All batches'], ...years.map((y) => [String(y), String(y)])]
+      .map(([v, t]) => `<button type="button" role="radio" data-batch="${v}" aria-checked="${v === state.batch}">${t}</button>`).join('');
+    el.subtitleYears.textContent = !years.length ? 'no drives loaded'
+      : years.length === 1 ? `batch ${years[0]}` : `batches ${years[0]}–${years[years.length - 1]}`;
   }
   function tierSort(a, b) {
     const [la, na] = a.split('|'), [lb, nb] = b.split('|');
-    if (la === '0') return 1; if (lb === '0') return -1;
+    if (la === '0' || lb === '0') {
+      if (la !== lb) return la === '0' ? 1 : -1;
+      return (na === 'Uncategorised') - (nb === 'Uncategorised') || na.localeCompare(nb);
+    }
     return la - lb || na.localeCompare(nb);
   }
 
@@ -137,7 +159,7 @@
       if (x == null) return 1;
       if (y == null) return -1;
       const c = isNum ? x - y : String(x).localeCompare(String(y), undefined, { sensitivity: 'base' });
-      return c * dir || b.date.localeCompare(a.date);
+      return c * dir || (b.date || '').localeCompare(a.date || '');
     });
   }
 
@@ -248,10 +270,12 @@
       if (r.ctc == null) undisclosed++;
       else for (let i = 0; i < CTC_BANDS.length; i++) if (r.ctc >= CTC_BANDS[i][0] && r.ctc < CTC_BANDS[i][1]) { bands[i]++; break; }
 
-      const m = r.date.slice(0, 7);
-      let mm = byMonth.get(m);
-      if (!mm) byMonth.set(m, (mm = { drives: 0, selected: 0 }));
-      mm.drives++; mm.selected += r.selected || 0;
+      if (r.date) {
+        const m = r.date.slice(0, 7);
+        let mm = byMonth.get(m);
+        if (!mm) byMonth.set(m, (mm = { drives: 0, selected: 0 }));
+        mm.drives++; mm.selected += r.selected || 0;
+      }
     }
 
     hbars(el.chartTier, [...byTier.keys()].sort(tierSort).map((k) => {
@@ -308,8 +332,9 @@
 
   // ------------------------------------------------------------- table
   function rowHtml(r) {
-    const flags = r.flags.length ? `<span class="flag" title="${esc(r.flags.map((i) => FLAGS[i]).join('\n'))}" aria-label="Data note: ${esc(r.flags.map((i) => FLAGS[i]).join('; '))}">!</span>` : '';
-    const tier = r.level ? `<span class="tier-badge"><b>L${r.level}</b>${esc(r.tier)}</span>` : '<span class="na">Uncategorised</span>';
+    const flags = r.flags.length ? `<span class="flag" title="${esc(r.flags.join('\n'))}" aria-label="Data note: ${esc(r.flags.join('; '))}">!</span>` : '';
+    const tier = r.level ? `<span class="tier-badge"><b>L${r.level}</b>${esc(r.tier || '')}</span>`
+      : r.tier ? `<span class="tier-badge">${esc(r.tier)}</span>` : '<span class="na">Uncategorised</span>';
     const offer = r.offer === 'Not specified' ? '' : `<span class="cell-sub">${r.offer === 'ILP' ? 'ILP' : 'Placement'}</span>`;
     const ctc = r.ctc == null ? '<span class="na">Not disclosed</span>' : esc(r.ctcLabel || fmtCtc(r.ctc));
     return `<tr>
@@ -321,7 +346,7 @@
       <td class="num">${r.applied == null ? '<span class="na">–</span>' : fmt(r.applied)}</td>
       <td class="num">${r.selected == null ? '<span class="na">–</span>' : fmt(r.selected)}</td>
       <td class="num">${r.rate == null ? '<span class="na">–</span>' : fmtPct(r.rate)}</td>
-      <td class="num nowrap">${fmtDate(r.date)}</td>
+      <td class="num nowrap">${fmtDate(r.date) || '<span class="na">–</span>'}</td>
     </tr>`;
   }
 
@@ -369,12 +394,17 @@
   // ------------------------------------------------------------- CSV export
   function exportCsv() {
     const head = ['Batch', 'Company', 'Visit Date', 'Role', 'Role Family', 'Level', 'Tier', 'Offer Type', 'Internship', 'CTC (LPA)', 'Eligibility (%)', 'Students Applied', 'Students Selected', 'Selection Rate (%)', 'Data Notes'];
-    const q = (v) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    const lines = [head.join(',')].concat(view.map((r) => [r.year, r.company, r.date, r.role, r.family, r.level, r.tier, r.offer, r.intern ? 'Yes' : 'No', r.ctcLabel || r.ctc, r.elig, r.applied, r.selected, r.rate == null ? '' : r.rate.toFixed(2), r.flags.map((i) => FLAGS[i]).join('; ')].map(q).join(',')));
+    const q = (v) => {
+      let s = v == null ? '' : String(v);
+      // a cell starting with = + - @ would run as a formula in Excel / Sheets
+      if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const lines = [head.join(',')].concat(view.map((r) => [r.year, r.company, r.date, r.role, r.family, r.level, r.tier, r.offer, r.intern ? 'Yes' : 'No', r.ctcLabel || r.ctc, r.elig, r.applied, r.selected, r.rate == null ? '' : r.rate.toFixed(2), r.flags.join('; ')].map(q).join(',')));
     const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `placements_${state.batch}_filtered.csv`;
+    a.download = `placements_${custom ? 'custom_' : ''}${state.batch}_filtered.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -430,9 +460,241 @@
     if (b) { e.preventDefault(); $(b.dataset.dialog).showModal(); }
   });
 
+  // ------------------------------------------------------------- your own data (CSV upload)
+  const STORE_KEY = 'pda.custom.v1';
+  const MAX_BYTES = 10 * 1024 * 1024;
+  const aboutDefault = el.aboutSource.innerHTML;
+  let normalizerPromise = null;
+  let draft = [];          // files in the open dialog: { id, name, year, text, report }
+  let draftId = 0;
+
+  function loadNormalizer() {
+    if (window.PlacementNormalizer) return Promise.resolve(window.PlacementNormalizer);
+    if (!normalizerPromise) {
+      normalizerPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'normalize.js';
+        s.onload = () => resolve(window.PlacementNormalizer);
+        s.onerror = () => { normalizerPromise = null; s.remove(); reject(new Error('Could not load normalize.js')); };
+        document.head.append(s);
+      });
+    }
+    return normalizerPromise;
+  }
+
+  const usable = (f) => f.report && !f.report.error && !f.report.needsYear;
+  function combine(N, mode, files) {
+    const mine = files.filter(usable).flatMap((f) => f.report.records);
+    return N.finalize(mode === 'add' ? BUNDLED.concat(mine) : mine).records;
+  }
+  const runFile = (N, f) => { f.report = N.processFile({ name: f.name, text: f.text, year: f.year }); return f; };
+
+  function showDataset(records) {
+    ALL = ingest(records);
+    state.batch = 'all';
+    buildOptions();
+    renderBanner();
+    resetAll();
+  }
+
+  function fileNames(files) {
+    const first = `<strong>${esc(files[0].name)}</strong>`;
+    return files.length === 1 ? first : `${first} and ${files.length - 1} more file${files.length > 2 ? 's' : ''}`;
+  }
+  function renderBanner() {
+    el.datasetBanner.hidden = !custom;
+    if (!custom) { el.aboutSource.innerHTML = aboutDefault; return; }
+    const names = fileNames(custom.files);
+    const add = custom.mode === 'add';
+    el.datasetText.innerHTML = `${add ? 'Bundled data plus your files' : 'Your data'}: ${names} &middot; <strong>${fmt(ALL.length)}</strong> drives`
+      + (custom.saved ? '' : ' &middot; <span title="The browser has no room to keep these files, so they will be gone after a reload">not saved for next visit</span>');
+    el.aboutSource.innerHTML = `These numbers come from ${names}${add ? ' combined with the bundled 2024&ndash;2026 exports' : ''}. `
+      + 'The files were cleaned in this browser by <code>normalize.js</code>, which applies the same rules as <code>scripts/normalize.py</code>: company names merged, tiers, roles, salaries and dates standardised, exact duplicates dropped. '
+      + 'Values a file didn&rsquo;t contain are left blank and the row is flagged. Nothing was uploaded anywhere.';
+  }
+
+  function saveCustom() {
+    try {
+      if (custom) localStorage.setItem(STORE_KEY, JSON.stringify({ mode: custom.mode, files: custom.files }));
+      else localStorage.removeItem(STORE_KEY);
+      return true;
+    } catch (err) {
+      try { localStorage.removeItem(STORE_KEY); } catch (e) { /* storage unavailable */ }
+      return false;
+    }
+  }
+  function readSaved() {
+    try {
+      const v = JSON.parse(localStorage.getItem(STORE_KEY));
+      return v && Array.isArray(v.files) && v.files.length ? v : null;
+    } catch (err) { return null; }
+  }
+
+  async function readText(file) {
+    const buf = await file.arrayBuffer();
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+    catch (err) { return new TextDecoder('windows-1252').decode(buf); }  // Excel's "CSV" on Windows
+  }
+
+  const mode = () => el.uploadForm.elements.uploadMode.value;
+
+  async function openUpload(files) {
+    let N;
+    try { N = await loadNormalizer(); }
+    catch (err) { el.status.textContent = 'Could not load the CSV reader (normalize.js). Check your connection and try again.'; return; }
+    if (!el.uploadDialog.open) {
+      draft = custom ? custom.files.map((f) => runFile(N, { ...f, id: ++draftId })) : [];
+      el.uploadForm.elements.uploadMode.value = custom ? custom.mode : 'replace';
+      renderDraft();
+      el.uploadDialog.showModal();
+    }
+    if (files && files.length) await addFiles(N, files);
+  }
+
+  async function addFiles(N, files) {
+    for (const file of files) {
+      const f = { id: ++draftId, name: file.name, year: null, text: '' };
+      if (file.size > MAX_BYTES) f.report = { error: `This file is ${(file.size / 1048576).toFixed(1)} MB. The limit is 10 MB.`, records: [] };
+      else runFile(N, Object.assign(f, { text: await readText(file) }));
+      draft.push(f);
+    }
+    renderDraft();
+  }
+
+  function renderDraft() {
+    const N = window.PlacementNormalizer;
+    el.fileList.innerHTML = draft.map((f) => {
+      const r = f.report;
+      const ext = esc((/\.([a-z0-9]{1,4})$/i.exec(f.name) || [, 'csv'])[1].toUpperCase());
+      let body;
+      if (r.error) body = `<p class="file-error">${esc(r.error)}</p>`;
+      else if (r.needsYear) {
+        body = `<div class="file-year"><label for="year-${f.id}">No batch column or year in the file name. Which batch is this?</label>
+          <input id="year-${f.id}" type="number" min="1990" max="2100" value="${r.guessYear}" data-year="${f.id}">
+          <button type="button" class="btn btn-small" data-use-year="${f.id}">Use this batch</button></div>`;
+      } else {
+        const n = r.records.length;
+        const flagged = r.records.filter((x) => x.flags.length).length;
+        const years = [...new Set(r.records.map((x) => x.year))].sort();
+        const yearFromColumn = r.format === 'columns' && 'year' in r.map;
+        body = `<p class="file-meta">${r.format === 'raw' ? 'Placement-cell export' : 'Read by column name'} &middot; <b>${fmt(n)}</b> drive${n === 1 ? '' : 's'}`
+          + `${yearFromColumn ? ` &middot; batch ${years.join(', ')}` : ''}`
+          + `${flagged ? ` &middot; ${fmt(flagged)} with a data note` : ''}${r.skipped ? ` &middot; ${fmt(r.skipped)} without a company skipped` : ''}</p>`
+          + (yearFromColumn ? '' : `<div class="file-year"><label for="year-${f.id}">Batch</label><input id="year-${f.id}" type="number" min="1990" max="2100" value="${r.year}" data-year="${f.id}" data-live></div>`)
+          + (r.missing.length ? `<p class="file-warn">No ${esc(r.missing.join(', '))} column${r.missing.length > 1 ? 's' : ''}: shown as blank</p>` : '');
+      }
+      const kind = r.error ? ' is-error' : r.needsYear ? ' is-pending' : '';
+      return `<li class="file-item${kind}"><span class="file-icon" aria-hidden="true">${ext}</span><span class="file-name">${esc(f.name)}</span>
+        <button type="button" class="file-remove" data-remove="${f.id}" aria-label="Remove ${esc(f.name)}" title="Remove">&times;</button>${body}</li>`;
+    }).join('');
+    updateApply(N);
+  }
+
+  function updateApply(N) {
+    const ready = draft.filter(usable);
+    const pending = draft.some((f) => f.report && f.report.needsYear);
+    const n = ready.length && N ? combine(N, mode(), ready).length : 0;
+    el.applyUpload.disabled = !n || pending;
+    el.applyUpload.textContent = pending ? 'Choose a batch first' : n ? `Show ${fmt(n)} drives` : 'Show drives';
+  }
+
+  function setDraftYear(id, value) {
+    const f = draft.find((x) => x.id === +id);
+    const y = parseInt(value, 10);
+    if (!f || !(y >= 1990 && y <= 2100)) return;
+    f.year = y;
+    runFile(window.PlacementNormalizer, f);
+    renderDraft();
+  }
+
+  function applyUpload() {
+    const N = window.PlacementNormalizer;
+    const ready = draft.filter(usable);
+    if (!N || !ready.length) return;
+    const records = combine(N, mode(), ready);
+    custom = { mode: mode(), files: ready.map(({ name, year, text }) => ({ name, year: year || null, text })) };
+    custom.saved = saveCustom();
+    el.uploadDialog.close();
+    showDataset(records);
+    window.scrollTo({ top: 0 });
+  }
+
+  function useBundled() {
+    custom = null;
+    saveCustom();
+    showDataset(BUNDLED);
+  }
+
+  el.openUpload.addEventListener('click', () => openUpload());
+  el.editUpload.addEventListener('click', () => openUpload());
+  el.useBundled.addEventListener('click', useBundled);
+  el.fileInput.addEventListener('change', () => { const files = [...el.fileInput.files]; el.fileInput.value = ''; openUpload(files); });
+  el.applyUpload.addEventListener('click', applyUpload);
+  el.uploadForm.addEventListener('change', (e) => {
+    if (e.target.name === 'uploadMode') updateApply(window.PlacementNormalizer);
+    else if (e.target.matches('[data-year][data-live]')) setDraftYear(e.target.dataset.year, e.target.value);
+  });
+  // Enter in a field would submit the method="dialog" form and close it; only Cancel may do that
+  el.uploadForm.addEventListener('submit', (e) => { if (!e.submitter || e.submitter.value !== 'cancel') e.preventDefault(); });
+  el.uploadForm.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || !e.target.matches('input[data-year]')) return;
+    e.preventDefault();
+    setDraftYear(e.target.dataset.year, e.target.value);
+  });
+  el.fileList.addEventListener('click', (e) => {
+    const rm = e.target.closest('[data-remove]');
+    if (rm) { draft = draft.filter((f) => f.id !== +rm.dataset.remove); renderDraft(); return; }
+    const use = e.target.closest('[data-use-year]');
+    if (use) setDraftYear(use.dataset.useYear, $(`year-${use.dataset.useYear}`).value);
+  });
+  el.downloadTemplate.addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([window.PlacementNormalizer.TEMPLATE], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'placement-data-template.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  // drop files anywhere on the page
+  let dragDepth = 0;
+  const hasFiles = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  const endDrag = () => { dragDepth = 0; el.dropOverlay.hidden = true; el.dropzone.classList.remove('is-over'); };
+  window.addEventListener('dragenter', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth++;
+    if (el.uploadDialog.open) el.dropzone.classList.add('is-over'); else el.dropOverlay.hidden = false;
+  });
+  window.addEventListener('dragover', (e) => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+  window.addEventListener('dragleave', (e) => { if (hasFiles(e) && --dragDepth <= 0) endDrag(); });
+  window.addEventListener('drop', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    endDrag();
+    openUpload([...e.dataTransfer.files]);
+  });
+
   // ------------------------------------------------------------- boot
+  async function restoreSaved() {
+    const saved = readSaved();
+    if (!saved) return false;
+    try {
+      const N = await loadNormalizer();
+      const files = saved.files.map((f) => runFile(N, { ...f }));
+      const records = combine(N, saved.mode, files);
+      if (!records.length) return false;
+      custom = { mode: saved.mode === 'add' ? 'add' : 'replace', files: saved.files, saved: true };
+      showDataset(records);
+      return true;
+    } catch (err) {
+      console.error(err);
+      return false;
+    }
+  }
+
   load()
-    .then(() => { buildOptions(); update(); el.loading.classList.add('done'); })
+    .then(restoreSaved)
+    .then((restored) => { if (!restored) showDataset(BUNDLED); el.loading.classList.add('done'); })
     .catch((err) => {
       console.error(err);
       el.loading.classList.add('error');

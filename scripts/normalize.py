@@ -11,6 +11,10 @@ the wrong column. Each row is re-parsed by classifying every token by what it
 looks like rather than by its position. Values that cannot be recovered with
 confidence are left empty and the row is flagged; nothing is invented.
 
+normalize.js (in the repo root) ports these rules to JavaScript for CSV
+uploads in the browser. Keep the two in step and check them with
+scripts/check_normalizer.mjs.
+
 Usage:  python3 scripts/normalize.py
 """
 import csv
