@@ -89,7 +89,7 @@ h1 { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
 .filters-inner {
   max-width: 1320px; margin: 0 auto; padding: 12px 24px 6px;
   display: grid; gap: 10px 12px; align-items: end;
-  grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(140px, 1fr)) minmax(170px, 1.1fr) minmax(110px, .7fr) auto auto;
+  grid-template-columns: minmax(180px, 1.2fr) repeat(3, minmax(150px, 1fr)) minmax(170px, 1fr) minmax(100px, .6fr) auto auto;
 }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .field-label { font-size: 12px; font-weight: 600; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
@@ -271,6 +271,7 @@ tbody tr:hover td { background: var(--surface-2); }
   .field-search { grid-column: 1 / -1; }
   .topbar-inner, .page, .filters-status { padding-left: 16px; padding-right: 16px; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-note { white-space: normal; }
   .about-list { columns: 1; }
   .card { padding: 16px; }
   .table-scroll { margin: 0 -16px; padding: 0 16px; }

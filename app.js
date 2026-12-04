@@ -188,7 +188,7 @@
     el.kSelected.textContent = fmt(selected);
     el.kSelectedNote.textContent = missingSel ? `${missingSel} drive${missingSel > 1 ? 's' : ''} without a count` : 'all drives reported';
     el.kRate.textContent = fmtPct(pct(rateSelected, rateApplied));
-    el.kRateNote.textContent = rateApplied ? `${fmt(rateSelected)} of ${fmt(rateApplied)} applicants` : ' ';
+    el.kRateNote.textContent = rateApplied ? `out of ${rateApplied >= 1e5 ? `${(rateApplied / 1e5).toFixed(2)} lakh` : fmt(rateApplied)} applicants` : ' ';
     const med = median(ctcs);
     el.kMedian.innerHTML = med == null ? '–' : `${fmtCtc(med)}<small>LPA</small>`;
     el.kMedianNote.textContent = ctcs.length ? `across ${fmt(ctcs.length)} drives with CTC` : 'no CTC disclosed';

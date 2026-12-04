@@ -1,72 +1,238 @@
-# Placement Data Analysis Dashboard
+<div align="center">
 
-**Live demo:** [placement-data-analysis.vercel.app](https://placement-data-analysis.vercel.app)
+<img src="docs/assets/banner.svg" width="100%" alt="Placement Data Analysis: clean data, instant filters, honest numbers. 927 drives, 552 companies, 14,731 students selected.">
 
-A fast, dependency-free dashboard for campus placement drives across the 2024, 2025 and 2026 batches: who recruited, which tier, what they paid, the eligibility cutoff, and how many students applied and were selected.
+<br>
 
-## Features
+<a href="https://placement-data-analysis.vercel.app"><img src="https://img.shields.io/badge/live%20demo-online-34d399?style=flat-square&labelColor=0b1426&logo=vercel&logoColor=white" alt="Live demo"></a>
+<img src="https://img.shields.io/badge/JavaScript-vanilla-f7df1e?style=flat-square&labelColor=0b1426&logo=javascript&logoColor=f7df1e" alt="Vanilla JavaScript">
+<img src="https://img.shields.io/badge/Python-3%20stdlib-6ea8ff?style=flat-square&labelColor=0b1426&logo=python&logoColor=white" alt="Python 3 standard library">
+<img src="https://img.shields.io/badge/runtime%20deps-0-38bdf8?style=flat-square&labelColor=0b1426" alt="Zero runtime dependencies">
+<img src="https://img.shields.io/badge/data-927%20drives%20%C2%B7%203%20batches-5eead4?style=flat-square&labelColor=0b1426" alt="927 drives across 3 batches">
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-a78bfa?style=flat-square&labelColor=0b1426" alt="MIT License"></a>
 
-- **Batch switcher**: all batches together, or one at a time.
-- **Instant filters**, no Apply button. Every filter combines with the others:
-  - search by company or role
-  - tier (Level 1 International … Level 7 Internships), with an explainer of each tier and its median CTC
-  - offer type (Placement / ILP / not specified)
-  - role family (Software & IT, Core Engineering, Data & AI, …)
-  - CTC range in LPA
-  - **Your score (%)**, which shows only drives whose eligibility cutoff you meet
-  - hide internships, or show only drives that hired
-- **Summary**: drives, unique companies, students selected, selection rate, median CTC, highest CTC.
-- **Charts that follow the filters**: students selected by tier, top recruiters (click one to filter), salary spread, drives per month.
-- **Sortable table**: click any column header. Rows with gaps in the source data carry a "!" marker explaining what is missing.
-- **Download CSV** of exactly what is currently filtered.
-- Responsive layout, plus light and dark mode that follows the system setting.
+<a href="https://placement-data-analysis.vercel.app"><img src="https://img.shields.io/badge/Open%20the%20dashboard-%E2%86%92-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open the live dashboard"></a>
 
-## Data pipeline
+<sub><a href="https://placement-data-analysis.vercel.app">Live demo</a> · <a href="#-data-cleaning">How the data is cleaned</a> · <a href="#-quick-start">Run it locally</a> · <a href="https://github.com/Tanishktewetia/Placement_Data_Analysis/issues">Report a bug</a></sub>
 
+<br>
+
+<img src="docs/assets/tour.svg" width="94%" alt="Animated tour of the dashboard: overview, instant filters, interactive charts, sortable table, tier guide and dark mode">
+
+</div>
+
+Every campus placement drive from the **2024, 2025 and 2026 batches** in one fast dashboard: who recruited, which tier, what they paid, the eligibility cutoff, and how many students applied and got selected. The raw exports were messy (values split across columns, impossible counts, the same company spelled several ways), so the data is **cleaned once by a script** and then **filtered instantly in your browser**. Nothing is guessed: where the source is missing a number, the dashboard shows a gap and tells you why.
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
+
+## ✨ Highlights
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+### ⚡ Instant filters
+Nine filters that combine: batch, search, tier, offer type, role family, CTC range, your score, internships and hired-only. Results update as you type, in about 2–20 ms.
+
+</td>
+<td width="33%" valign="top">
+
+### 🧹 Normalized data
+About 70 broken rows repaired, categories split into level, tier and offer type, and 552 companies merged from their many spellings.
+
+</td>
+<td width="33%" valign="top">
+
+### 🎯 Am I eligible?
+Enter your percentage in **Your score** and see only the drives whose cutoff you meet, along with what they paid and how many got in.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 📊 Charts that follow you
+Students selected by tier, top recruiters, salary spread and drives per month all recalculate for whatever you've filtered. Click a recruiter to jump to its drives.
+
+</td>
+<td valign="top">
+
+### 🔎 Honest gaps
+Rows with missing source data carry a **!** marker that says exactly what's missing. The selection rate only counts drives where both numbers are known.
+
+</td>
+<td valign="top">
+
+### 📱 Anywhere, light or dark
+Responsive down to phone width, dark mode that follows your system, a sortable table and a one-click CSV export of the current view.
+
+</td>
+</tr>
+</table>
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
+
+## 🖼️ Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/01-overview.webp" alt="Dashboard overview with summary tiles and charts"><p align="center"><sub><b>Overview</b> of all 927 drives</sub></p></td>
+<td width="50%"><img src="docs/screenshots/02-overview-dark.webp" alt="The same overview in dark mode"><p align="center"><sub><b>Dark mode</b> follows your system</sub></p></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/03-filtered.webp" alt="Filtered to the 2025 batch, Software and IT roles, internships hidden"><p align="center"><sub><b>Instant filters</b>: 2025 · Software &amp; IT · no internships</sub></p></td>
+<td><img src="docs/screenshots/06-tier-guide.webp" alt="Tier guide dialog listing each tier with its median CTC"><p align="center"><sub><b>Tier guide</b> with median CTC per tier</sub></p></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/screenshots/04-charts.webp" alt="Four charts: students selected by tier, top recruiters with a tooltip, salary spread and drives per month"><p align="center"><sub><b>Interactive charts</b>: hover for details, click a recruiter to filter</sub></p></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="68%"><img src="docs/screenshots/05-table.webp" alt="Table of drives sorted by CTC, with data-quality markers"><p align="center"><sub><b>Sortable table</b>, with a <b>!</b> on rows that have source gaps</sub></p></td>
+<td width="32%" align="center"><img src="docs/screenshots/07-mobile.webp" alt="Dashboard on a phone-sized screen"><p align="center"><sub><b>Phone layout</b></sub></p></td>
+</tr>
+</table>
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
+
+## 🏗️ Architecture
+
+<p align="center"><img src="docs/assets/architecture.svg" width="100%" alt="Architecture: three raw CSVs are cleaned by scripts/normalize.py into placements.json and placements_clean.csv, served as static files; in the browser app.js fetches the JSON once, filters in a single pass, aggregates and renders KPIs, charts and the table"></p>
+
+The heavy work happens **once, at build time**, in `scripts/normalize.py`. The site is just static files: the browser downloads one 116 KB JSON file and does all filtering and charting in memory. There is no server, no database and no third-party script.
+
+### What happens when you change a filter
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as 🧑‍🎓 You
+    participant F as 🎛️ Filters
+    participant A as ⚙️ app.js
+    participant D as 🗂️ 927 drives in memory
+    participant V as 📊 KPIs, charts, table
+    U->>F: Pick 2025, type "amazon", set CTC ≥ 10
+    F->>A: input event (typing is debounced 120 ms)
+    A->>D: One pass over every drive, checking all 9 filters
+    D-->>A: Matching drives
+    A->>A: Sort, then aggregate tiers, recruiters, CTC bands, months
+    A->>V: Render 6 KPIs, 4 charts and the first 100 rows
+    Note over A,V: About 2–20 ms in total. No network request.
 ```
-data/raw/2024.csv ┐
-data/raw/2025.csv ├─ scripts/normalize.py ─┬─ data/placements.json       (loaded by the site)
-data/raw/2026.csv ┘                        └─ data/placements_clean.csv  (flat cleaned export)
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
+
+## 🧹 Data cleaning
+
+The three raw exports in [`data/raw/`](data/raw) are kept exactly as they were. [`scripts/normalize.py`](scripts/normalize.py) reads them and writes the cleaned dataset.
+
+| Problem in the raw CSVs | What the script does |
+| --- | --- |
+| A comma inside a value (`₹ 5,00,000.00 per Annum`, a list of roles) split it across columns, so salary, eligibility and counts landed in the wrong place | Re-parses every row by what each value **looks like** (category, salary, %, count, eligibility note), not by which column it's in |
+| 27 rows had more students selected than applied, because an extra value pushed the counts one column right | Recovers the applied count and marks selected as missing |
+| One category, many spellings: `Level 4 - Dream`, `Level 4 - Dream (Placement)`, `IT / Non- Engineering` | Splits it into **level**, **tier** and **offer type** (Placement, ILP or not specified) |
+| The same company spelled differently across years: `Valeo` / `Valeo India Pvt Ltd`, `WellsFargo` / `Wells Fargo`, ALL CAPS names | Alias table plus consistent casing, giving **552** unique companies |
+| CTC written as `0 LPA`, `NIL`, `NA`, `-`, a range (`9-18LPA`) or rupees typed as LPA (`1225000.00 LPA`) | A number in LPA, or *not disclosed*; rupees converted to LPA |
+| Free-text roles: `INTERN`, `Intern`, `INTERNSHIP`, `GET/PGET`, `GET & PGET` | Cleaned text plus one of 8 **role families** |
+| Dates as `DD-MM-YYYY`, and 3 exact duplicate rows | ISO dates; duplicates dropped |
+
+<details>
+<summary><b>▶ See one broken row get repaired</b></summary>
+
+<br>
+
+**Raw** (`data/raw/2024.csv`, line 242): the role contained commas, so it spilled into the Category and CTC columns and pushed everything else right.
+
+```csv
+New Street Tech,03-12-2023,Engineering Interns (Fronted,Backend,QA &,60%,Level 3 - Super Dream (ILP),10 LPA
 ```
 
-The raw exports have problems that `normalize.py` fixes:
+**Cleaned** (`data/placements_clean.csv`):
 
-| Problem in raw CSVs | What the script does |
-|---|---|
-| Commas inside values (e.g. `₹ 5,00,000.00 per Annum`, role lists) split text across columns, shifting CTC, eligibility and counts into the wrong place | Re-parses each row by what each token looks like (category, salary, %, count, eligibility note), not by its position |
-| "Selected" larger than "Applied" because an extra eligibility value pushed the counts one column to the right | Recovers the applied count; marks selected as missing |
-| Same category written many ways (`Level 4 - Dream`, `Level 4 - Dream (Placement)`, `IT / Non- Engineering`) | Splits it into **level**, **tier** and **offer type** (Placement / ILP / Not specified) |
-| Same company spelled differently across years (`Valeo` / `Valeo India Pvt Ltd`, `WellsFargo` / `Wells Fargo`, SHOUTING CASE) | Alias table plus consistent casing, giving 552 unique companies |
-| CTC as `0 LPA`, `NIL`, `NA`, `-`, ranges (`9-18LPA`) or rupees typed as LPA (`1225000.00 LPA`) | Stores a number in LPA, or *not disclosed*; converts rupees to LPA |
-| Free-text roles (`INTERN`, `Intern`, `INTERNSHIP`, `GET/PGET`, `GET & PGET`) | Cleans the text and assigns a **role family** |
-| Dates as `DD-MM-YYYY` | ISO `YYYY-MM-DD` |
-| Exact duplicate rows | Dropped |
+| Company | Role | Tier | Offer | CTC | Cutoff | Applied | Selected | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| New Street Tech | Engineering Interns (Fronted, Backend, QA) | L3 Super Dream | ILP | 10 LPA | 60% | – | – | Role rebuilt from split columns; counts missing in source |
 
-Nothing is invented: if a value can't be recovered with confidence it is left blank, and the row lists why in its data notes. Selection rate only counts drives where both applied and selected are known.
+The student counts were lost in the original export, so they stay empty and flagged instead of being guessed.
 
-To rebuild the data after editing a raw CSV:
+</details>
+
+### 📊 The dataset at a glance
+
+| Batch | Drives | Companies | Students selected | Selection rate | Median CTC | Highest CTC |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 2024 | 393 | 345 | 3,526 | 0.92% | 7 LPA | 75 LPA · Razorpay |
+| 2025 | 332 | 296 | 5,831 | 1.67% | 6.5 LPA | 48 LPA · Virtusa |
+| 2026 | 202 | 176 | 5,374 | 1.78% | 8 LPA | 37.4 LPA · Samsung Prism |
+| **All** | **927** | **552** | **14,731** | **1.42%** | **7 LPA** | **75 LPA · Razorpay** |
+
+<sub>Selection rate counts only drives where both applied and selected are known. 114 rows carry at least one data note (78 of them just "CTC not disclosed").</sub>
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
+
+## 🚀 Quick start
+
+The page loads its data with `fetch`, so serve the folder over HTTP rather than opening `index.html` directly:
+
+```bash
+git clone https://github.com/Tanishktewetia/Placement_Data_Analysis.git
+cd Placement_Data_Analysis
+python3 -m http.server 8000
+```
+
+Then open **http://localhost:8000**.
+
+**Changed a raw CSV?** Rebuild the dataset (Python 3, nothing to install):
 
 ```bash
 python3 scripts/normalize.py
 ```
 
-## Run locally
+It prints a short report (records, companies, how many rows each data note applies to) and rewrites `data/placements.json` and `data/placements_clean.csv`.
 
-The page loads its data with `fetch`, so serve it over HTTP instead of opening the file directly:
+**Deploying:** the site is plain static files. Every push to `main` deploys to [placement-data-analysis.vercel.app](https://placement-data-analysis.vercel.app) through Vercel; any static host works.
 
-```bash
-python3 -m http.server 8000
+<details>
+<summary><b>Project structure</b></summary>
+
+<br>
+
+```
+index.html                 Page layout: filters, KPI tiles, chart cards, table, tier guide
+index.css                  Styles, responsive layout, light and dark themes
+app.js                     Loads the dataset, filters, aggregates, renders, exports CSV
+data/
+  raw/2024.csv …           Original exports, untouched
+  placements.json          Cleaned dataset the site loads (dictionary-encoded, 116 KB)
+  placements_clean.csv     The same data as a flat CSV for Excel or Sheets
+scripts/
+  normalize.py             The cleaning script (Python 3 standard library)
+docs/
+  assets/                  README banner, divider, architecture diagram, animated tour
+  screenshots/             README screenshots
 ```
 
-Then open http://localhost:8000.
+</details>
 
-## Files
+### Built with
 
-- `index.html`, `index.css`, `app.js`: the dashboard (vanilla HTML/CSS/JS, no external libraries)
-- `data/raw/*.csv`: original exports, kept untouched
-- `data/placements.json`, `data/placements_clean.csv`: normalized output
-- `scripts/normalize.py`: the cleaning script (Python 3 standard library only)
+<img src="https://img.shields.io/badge/HTML5-0b1426?style=for-the-badge&logo=html5&logoColor=E34F26" alt="HTML5"> <img src="https://img.shields.io/badge/CSS3-0b1426?style=for-the-badge&logo=css&logoColor=1572B6" alt="CSS3"> <img src="https://img.shields.io/badge/JavaScript-0b1426?style=for-the-badge&logo=javascript&logoColor=F7DF1E" alt="JavaScript"> <img src="https://img.shields.io/badge/Python-0b1426?style=for-the-badge&logo=python&logoColor=3776AB" alt="Python"> <img src="https://img.shields.io/badge/Vercel-0b1426?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel">
+
+No frameworks, no chart library, no CDN. Charts are plain HTML and CSS, which keeps the page small and quick to load.
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
+
+## 🤝 Contributing
+
+Found a wrong number or a company that should be merged? [Open an issue](https://github.com/Tanishktewetia/Placement_Data_Analysis/issues) with the batch, the company and what you expected. For data fixes, edit the file in `data/raw/` (or the alias table in `scripts/normalize.py`), run the script, and include the regenerated `data/` files in your pull request.
 
 ## License
 
-MIT
+Released under the [MIT License](LICENSE).
+
+<br>
+
+<p align="center"><sub>Made for students who want to know where they stand before placement season starts.</sub></p>
+<p align="center"><a href="#readme"><sub>↑ Back to top</sub></a></p>
