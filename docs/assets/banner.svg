@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-labelledby="t d">
+  <title id="t">Placement Data Analysis</title>
+  <desc id="d">Animated banner: a dashboard card whose bar chart grows, a trend line draws across it and a tooltip appears, next to the title Placement Data Analysis and the stats 927 drives, 552 companies and 14,731 students selected.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#091022"/>
+      <stop offset=".55" stop-color="#0c1830"/>
+      <stop offset="1" stop-color="#0a1428"/>
+    </linearGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6ea8ff"/>
+      <stop offset=".5" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5eb0ff"/>
+      <stop offset="1" stop-color="#2f6fe0"/>
+    </linearGradient>
+    <linearGradient id="barHi" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5eead4"/>
+      <stop offset="1" stop-color="#22a3c9"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#13213d"/>
+      <stop offset="1" stop-color="#0e1a31"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#ffffff" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glowA"><stop offset="0" stop-color="#3b6cff" stop-opacity=".42"/><stop offset="1" stop-color="#3b6cff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glowB"><stop offset="0" stop-color="#14b8a6" stop-opacity=".26"/><stop offset="1" stop-color="#14b8a6" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#9fc3ff" fill-opacity=".07"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1280" height="420" rx="28"/></clipPath>
+    <clipPath id="cardClip"><rect x="700" y="52" width="524" height="316" rx="20"/></clipPath>
+    <clipPath id="type"><rect x="72" y="252" width="0" height="34">
+      <animate attributeName="width" dur="11s" repeatCount="indefinite" values="0;400;400;0;0" keyTimes="0;.2;.84;.94;1"/>
+    </rect></clipPath>
+    <style>
+      text { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+      .float { animation: drift 14s ease-in-out infinite alternate; }
+      .float2 { animation: drift2 18s ease-in-out infinite alternate; }
+      @keyframes drift { to { transform: translate(90px, 40px) } }
+      @keyframes drift2 { to { transform: translate(-110px, -30px) } }
+      .rise { opacity: 0; animation: rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
+      @keyframes rise { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+      .bar { transform-box: fill-box; transform-origin: 50% 100%; animation: grow 8s cubic-bezier(.3,.7,.2,1) infinite; }
+      @keyframes grow { 0% { transform: scaleY(0) } 14% { transform: scaleY(1) } 84% { transform: scaleY(1) } 94%, 100% { transform: scaleY(0) } }
+      .trend { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 8s ease-in-out infinite; }
+      @keyframes draw { 0%, 16% { stroke-dashoffset: 1; opacity: 1 } 42%, 82% { stroke-dashoffset: 0; opacity: 1 } 92%, 100% { stroke-dashoffset: 0; opacity: 0 } }
+      .tip { transform-box: fill-box; transform-origin: 50% 100%; animation: tip 8s cubic-bezier(.2,.7,.2,1) infinite; }
+      @keyframes tip { 0%, 46% { opacity: 0; transform: translateY(6px) scale(.94) } 52%, 80% { opacity: 1; transform: none } 86%, 100% { opacity: 0; transform: translateY(6px) scale(.94) } }
+      .cursor { animation: cursor 8s cubic-bezier(.45,.05,.3,1) infinite; }
+      @keyframes cursor { 0%, 20% { transform: translate(250px, 120px); opacity: 0 } 26% { opacity: 1 } 44%, 80% { transform: translate(0, 0); opacity: 1 } 88%, 100% { transform: translate(0, 0); opacity: 0 } }
+      .dot { transform-box: fill-box; transform-origin: center; animation: pulse 2s ease-in-out infinite; }
+      @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1 } 50% { transform: scale(1.7); opacity: .35 } }
+      .sweep { animation: sweep 6s ease-in-out infinite; }
+      @keyframes sweep { 0% { transform: translateX(-560px) } 60%, 100% { transform: translateX(560px) } }
+      .blink { animation: blink 1s steps(1) infinite; }
+      @keyframes blink { 50% { opacity: 0 } }
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; }
+        .rise, .tip { opacity: 1; }
+        .trend { stroke-dashoffset: 0; }
+        .cursor { opacity: 0; }
+      }
+    </style>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="420" fill="url(#bg)"/>
+    <rect width="1280" height="420" fill="url(#dots)"/>
+    <circle class="float" cx="1010" cy="120" r="330" fill="url(#glowA)"/>
+    <circle class="float2" cx="220" cy="380" r="300" fill="url(#glowB)"/>
+
+    <!-- copy -->
+    <text class="rise" x="72" y="96" font-size="13" font-weight="700" letter-spacing="3" fill="#34d399">CAMPUS PLACEMENTS · BATCHES 2024–2026</text>
+    <text class="rise" style="animation-delay:.1s" x="70" y="166" font-size="60" font-weight="800" fill="#eef3ff" letter-spacing="-1.5">Placement Data</text>
+    <text class="rise" style="animation-delay:.2s" x="70" y="232" font-size="60" font-weight="800" fill="url(#brand)" letter-spacing="-1.5">Analysis</text>
+    <g clip-path="url(#type)">
+      <text x="72" y="276" font-size="20" fill="#a8b7d6">Clean data · Instant filters · Honest numbers</text>
+    </g>
+    <rect class="blink" x="72" y="258" width="2" height="24" fill="#38bdf8">
+      <animate attributeName="x" dur="11s" repeatCount="indefinite" values="72;464;464;72;72" keyTimes="0;.2;.84;.94;1"/>
+    </rect>
+
+    <!-- stat chips -->
+    <g class="rise" style="animation-delay:.5s">
+      <rect x="72" y="314" width="138" height="36" rx="18" fill="#5b9dff" fill-opacity=".10" stroke="#5b9dff" stroke-opacity=".38"/>
+      <circle cx="94" cy="332" r="4" fill="#6ea8ff"/>
+      <text x="106" y="337" font-size="15" fill="#dfe8ff"><tspan font-weight="700">927</tspan> drives</text>
+    </g>
+    <g class="rise" style="animation-delay:.65s">
+      <rect x="222" y="314" width="174" height="36" rx="18" fill="#38bdf8" fill-opacity=".10" stroke="#38bdf8" stroke-opacity=".38"/>
+      <circle cx="244" cy="332" r="4" fill="#38bdf8"/>
+      <text x="256" y="337" font-size="15" fill="#dfe8ff"><tspan font-weight="700">552</tspan> companies</text>
+    </g>
+    <g class="rise" style="animation-delay:.8s">
+      <rect x="408" y="314" width="188" height="36" rx="18" fill="#34d399" fill-opacity=".10" stroke="#34d399" stroke-opacity=".38"/>
+      <circle cx="430" cy="332" r="4" fill="#34d399"/>
+      <text x="442" y="337" font-size="15" fill="#dfe8ff"><tspan font-weight="700">14,731</tspan> selected</text>
+    </g>
+
+    <!-- dashboard card -->
+    <g class="rise" style="animation-delay:.3s">
+      <rect x="700" y="52" width="524" height="316" rx="20" fill="url(#card)" stroke="#94b4ff" stroke-opacity=".18"/>
+      <g clip-path="url(#cardClip)"><rect class="sweep" x="700" y="52" width="300" height="316" fill="url(#sheen)"/></g>
+
+      <circle cx="724" cy="76" r="5" fill="#ff5f57" fill-opacity=".85"/>
+      <circle cx="741" cy="76" r="5" fill="#febc2e" fill-opacity=".85"/>
+      <circle cx="758" cy="76" r="5" fill="#28c840" fill-opacity=".85"/>
+      <rect x="784" y="67" width="196" height="18" rx="9" fill="#ffffff" fill-opacity=".05"/>
+      <text x="798" y="80" font-size="11" fill="#7f93b8">localhost:8000</text>
+      <circle class="dot" cx="1198" cy="76" r="4" fill="#34d399"/>
+      <text x="1186" y="80" font-size="11" fill="#7f93b8" text-anchor="end">live filters</text>
+
+      <!-- KPI tiles -->
+      <rect x="720" y="100" width="156" height="58" rx="10" fill="#ffffff" fill-opacity=".035" stroke="#ffffff" stroke-opacity=".06"/>
+      <text x="734" y="122" font-size="11" fill="#8ea2c6">Drives</text>
+      <text x="734" y="147" font-size="22" font-weight="700" fill="#eef3ff">927</text>
+      <rect x="884" y="100" width="156" height="58" rx="10" fill="#ffffff" fill-opacity=".035" stroke="#ffffff" stroke-opacity=".06"/>
+      <text x="898" y="122" font-size="11" fill="#8ea2c6">Median CTC</text>
+      <text x="898" y="147" font-size="22" font-weight="700" fill="#eef3ff">7 <tspan font-size="12" fill="#8ea2c6">LPA</tspan></text>
+      <rect x="1048" y="100" width="156" height="58" rx="10" fill="#ffffff" fill-opacity=".035" stroke="#ffffff" stroke-opacity=".06"/>
+      <text x="1062" y="122" font-size="11" fill="#8ea2c6">Selection rate</text>
+      <text x="1062" y="147" font-size="22" font-weight="700" fill="#eef3ff">1.42%</text>
+
+      <!-- chart -->
+      <text x="722" y="186" font-size="12" font-weight="600" fill="#c9d6f2">Drives per month</text>
+      <line x1="720" y1="344" x2="1204" y2="344" stroke="#ffffff" stroke-opacity=".12"/>
+      <line x1="720" y1="294" x2="1204" y2="294" stroke="#ffffff" stroke-opacity=".04"/>
+      <line x1="720" y1="244" x2="1204" y2="244" stroke="#ffffff" stroke-opacity=".04"/>
+      <g>
+        <rect class="bar" style="animation-delay:0s"    x="728"  y="306" width="26" height="38"  rx="4" fill="url(#bar)"/>
+        <rect class="bar" style="animation-delay:.06s"  x="768"  y="282" width="26" height="62"  rx="4" fill="url(#bar)"/>
+        <rect class="bar" style="animation-delay:.12s"  x="808"  y="256" width="26" height="88"  rx="4" fill="url(#bar)"/>
+        <rect class="bar" style="animation-delay:.18s"  x="848"  y="270" width="26" height="74"  rx="4" fill="url(#bar)"/>
+        <rect class="bar" style="animation-delay:.24s"  x="888"  y="226" width="26" height="118" rx="4" fill="url(#bar)"/>
+        <rect class="bar" style="animation-delay:.30s"  x="928"  y="200" width="26" height="144" rx="4" fill="url(#barHi)"/>
+        <rect class="bar" style="animation-delay:.36s"  x="968"  y="240" width="26" height="104" rx="4" fill="url(#bar)"/>
+        <rect class="bar" style="animation-delay:.42s"  x="1008" y="214" width="26" height="130" rx="4" fill="url(#bar)"/>
+        <rect class="bar" style="animation-delay:.48s"  x="1048" y="258" width="26" height="86"  rx="4" fill="url(#bar)"/>
+        <rect class="bar" style="animation-delay:.54s"  x="1088" y="286" width="26" height="58"  rx="4" fill="url(#bar)"/>
+        <rect class="bar" style="animation-delay:.60s"  x="1128" y="248" width="26" height="96"  rx="4" fill="url(#bar)"/>
+        <rect class="bar" style="animation-delay:.66s"  x="1168" y="274" width="26" height="70"  rx="4" fill="url(#bar)"/>
+      </g>
+      <path class="trend" pathLength="1" d="M741 292 C 760 280, 770 270, 781 268 S 812 240, 821 242 S 852 258, 861 256 S 890 214, 901 212 S 930 186, 941 186 S 970 226, 981 226 S 1010 200, 1021 200 S 1050 244, 1061 244 S 1090 272, 1101 272 S 1130 234, 1141 234 S 1170 258, 1181 260"
+            fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round"/>
+
+      <!-- tooltip -->
+      <g class="tip">
+        <rect x="966" y="170" width="158" height="44" rx="8" fill="#eef3ff"/>
+        <path d="M966 196 l-9 7 l9 3 z" fill="#eef3ff"/>
+        <text x="978" y="188" font-size="11.5" font-weight="700" fill="#0c1830">Oct ’23 · peak month</text>
+        <text x="978" y="205" font-size="11" fill="#40506e">51 drives on campus</text>
+      </g>
+      <g class="cursor">
+        <path d="M944 206 l0 18 l5 -5 l4 9 l3 -1.5 l-4 -9 l7 0 z" fill="#ffffff" stroke="#0c1830" stroke-width="1.2" stroke-linejoin="round"/>
+      </g>
+    </g>
+  </g>
+</svg>

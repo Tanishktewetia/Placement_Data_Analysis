@@ -18,3 +18,9 @@ npm-debug.log*
 # Temp files
 ~$*
 *.tmp
+
+# Local Claude Code config
+.claude/
+
+# Python
+__pycache__/
