@@ -1,460 +1,199 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Placement Analysis Dashboard</title>
-    <link rel="stylesheet" href="index.css">
-    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Campus placement drives, offers, salaries and selection rates for the 2024, 2025 and 2026 batches.">
+  <title>Placement Data Analysis</title>
+  <link rel="preload" href="data/placements.json" as="fetch" crossorigin>
+  <link rel="stylesheet" href="index.css">
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>Placement Analysis Dashboard</h1>
-            
-            <div class="controls">
-                <label for="yearSelect">Select Year:</label>
-                <select id="yearSelect">
-                    <option value="2024">2024</option>
-                    <option value="2025">2025</option>
-                    <option value="2026" selected>2026</option>
-                </select>
-            </div>
-
-            <div class="stats">
-                <div class="stat-box">
-                    <div class="stat-label">Total Companies</div>
-                    <div class="stat-value" id="totalCompanies">-</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-label">Total Students Applied</div>
-                    <div class="stat-value" id="totalApplied">-</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-label">Total Students Selected</div>
-                    <div class="stat-value" id="totalSelected">-</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-label">Selection Rate</div>
-                    <div class="stat-value" id="selectionRate">-</div>
-                </div>
-            </div>
-
-            <p class="info-text" id="recordCount"></p>
-        </div>
-
-        <!-- Filters and Sort Section -->
-        <div class="filters-section">
-            <div class="filters-title">🔍 Filters & Sorting</div>
-            
-            <div class="filter-group">
-                <div class="filter-item">
-                    <label for="criteriaFilter">Eligibility Percentage (%):</label>
-                    <input type="number" id="criteriaFilter" placeholder="Min percentage (e.g., 60)" min="0" max="100">
-                </div>
-
-                <div class="filter-item">
-                    <label>CTC Range (LPA):</label>
-                    <div class="ctc-slider-wrapper">
-                        <div class="ctc-inputs-row">
-                            <input type="number" id="ctcMinInput" class="ctc-input" min="0" max="150" value="0" placeholder="Min">
-                            <span class="ctc-separator">-</span>
-                            <input type="number" id="ctcMaxInput" class="ctc-input" min="0" max="150" value="150" placeholder="Max">
-                        </div>
-                        <div class="ctc-slider-track">
-                            <div class="ctc-slider-background"></div>
-                            <div class="ctc-slider-fill" id="ctcFill"></div>
-                            <input type="range" id="ctcSliderMin" class="ctc-slider-thumb" min="0" max="150" value="0">
-                            <input type="range" id="ctcSliderMax" class="ctc-slider-thumb" min="0" max="150" value="150">
-                        </div>
-                        <div class="ctc-range-labels">
-                            <span>0</span>
-                            <span>150+</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="filter-item">
-                    <label for="categoryFilter">Category:</label>
-                    <select id="categoryFilter">
-                        <option value="">All Categories</option>
-                    </select>
-                </div>
-
-                <div class="filter-item">
-                    <label for="companyFilter">Company:</label>
-                    <select id="companyFilter">
-                        <option value="">All Companies</option>
-                    </select>
-                </div>
-
-                <div class="filter-item">
-                    <label for="roleFilter">Role:</label>
-                    <select id="roleFilter">
-                        <option value="">All Roles</option>
-                    </select>
-                </div>
-            </div>
-
-            <div style="border-top: 1px solid #ecf0f1; padding-top: 15px;">
-                <div class="filters-title">Sort By:</div>
-                <div class="sort-section">
-                    <div class="sort-item">
-                        <label for="sortBy">Sort Option:</label>
-                        <select id="sortBy">
-                            <option value="">No Sorting</option>
-                            <option value="ctc-high">CTC (High to Low)</option>
-                            <option value="ctc-low">CTC (Low to High)</option>
-                            <option value="placed-high">Students Placed (High to Low)</option>
-                            <option value="placed-low">Students Placed (Low to High)</option>
-                        </select>
-                    </div>
-
-                    <div class="button-group">
-                        <button class="btn-apply" id="applyBtn">Apply Filters</button>
-                        <button class="btn-reset" id="resetBtn">Reset All</button>
-                    </div>
-                </div>
-
-                <div class="results-info" id="resultsInfo"></div>
-            </div>
-        </div>
-
-        <div class="table-wrapper">
-            <div id="loading" class="loading">Loading data...</div>
-            <table id="dataTable" style="display: none;">
-                <thead>
-                    <tr id="headerRow"></tr>
-                </thead>
-                <tbody id="tableBody"></tbody>
-            </table>
-            <div id="error"></div>
-        </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>Placement Data Analysis</h1>
+        <p class="subtitle">Campus recruitment drives, offers and salaries &middot; batches 2024&ndash;2026</p>
+      </div>
+      <div class="segmented" role="radiogroup" aria-label="Batch" id="batchGroup">
+        <button type="button" role="radio" data-batch="all" aria-checked="true">All batches</button>
+        <button type="button" role="radio" data-batch="2024" aria-checked="false">2024</button>
+        <button type="button" role="radio" data-batch="2025" aria-checked="false">2025</button>
+        <button type="button" role="radio" data-batch="2026" aria-checked="false">2026</button>
+      </div>
     </div>
+  </header>
 
-    <script>
-        // DOM Elements Cache (O(1) lookup instead of repeated querySelector)
-        const DOM = {
-            yearSelect: document.getElementById('yearSelect'),
-            dataTable: document.getElementById('dataTable'),
-            headerRow: document.getElementById('headerRow'),
-            tableBody: document.getElementById('tableBody'),
-            loading: document.getElementById('loading'),
-            error: document.getElementById('error'),
-            recordCount: document.getElementById('recordCount'),
-            criteriaFilter: document.getElementById('criteriaFilter'),
-            ctcSliderMin: document.getElementById('ctcSliderMin'),
-            ctcSliderMax: document.getElementById('ctcSliderMax'),
-            ctcMinInput: document.getElementById('ctcMinInput'),
-            ctcMaxInput: document.getElementById('ctcMaxInput'),
-            ctcFill: document.getElementById('ctcFill'),
-            categoryFilter: document.getElementById('categoryFilter'),
-            companyFilter: document.getElementById('companyFilter'),
-            roleFilter: document.getElementById('roleFilter'),
-            sortBy: document.getElementById('sortBy'),
-            applyBtn: document.getElementById('applyBtn'),
-            resetBtn: document.getElementById('resetBtn'),
-            resultsInfo: document.getElementById('resultsInfo')
-        };
+  <section class="filters" aria-label="Filters">
+    <div class="filters-inner">
+      <label class="field field-search">
+        <span class="field-label">Search</span>
+        <input type="search" id="search" placeholder="Company or role, e.g. Amazon, data analyst" autocomplete="off">
+      </label>
 
-        // Application State
-        let allData = [];
-        let currentYear = '2026';
-        let cachedHeaders = null; // Cache headers to avoid recalculation
+      <label class="field">
+        <span class="field-label">Tier <button type="button" class="info-btn" data-dialog="tierHelp" aria-label="What do tiers mean?">?</button></span>
+        <select id="tier"><option value="">All tiers</option></select>
+      </label>
 
-        // Extract numeric value from string (memoized pattern matching)
-        function extractNumericValue(str) {
-            if (!str) return 0;
-            const match = str.match(/(\d+(?:\.\d+)?)/);
-            return match ? parseFloat(match[0]) : 0;
-        }
+      <label class="field">
+        <span class="field-label">Offer type</span>
+        <select id="offer">
+          <option value="">All offer types</option>
+          <option value="Placement">Placement (full-time)</option>
+          <option value="ILP">ILP (internship &rarr; placement)</option>
+          <option value="Not specified">Not specified</option>
+        </select>
+      </label>
 
-        // Update CTC slider display and fill
-        function updateCtcDisplay() {
-            let minVal = parseFloat(DOM.ctcSliderMin.value) || 0;
-            let maxVal = parseFloat(DOM.ctcSliderMax.value) || 0;
+      <label class="field">
+        <span class="field-label">Role family</span>
+        <select id="family"><option value="">All role families</option></select>
+      </label>
 
-            // Swap if min > max
-            if (minVal > maxVal) {
-                [minVal, maxVal] = [maxVal, minVal];
-                DOM.ctcSliderMin.value = minVal;
-                DOM.ctcSliderMax.value = maxVal;
-            }
+      <div class="field field-ctc">
+        <span class="field-label" id="ctcLabel">CTC range (LPA)</span>
+        <div class="ctc-inputs" role="group" aria-labelledby="ctcLabel">
+          <input type="number" id="ctcMin" inputmode="decimal" min="0" step="0.5" placeholder="Min" aria-label="Minimum CTC in LPA">
+          <span aria-hidden="true">&ndash;</span>
+          <input type="number" id="ctcMax" inputmode="decimal" min="0" step="0.5" placeholder="Max" aria-label="Maximum CTC in LPA">
+        </div>
+      </div>
 
-            // Update input field values
-            DOM.ctcMinInput.value = minVal;
-            DOM.ctcMaxInput.value = maxVal;
+      <label class="field field-score">
+        <span class="field-label">Your score (%)</span>
+        <input type="number" id="score" inputmode="numeric" min="0" max="100" placeholder="e.g. 72" title="Shows only drives whose eligibility cutoff is at or below your percentage">
+      </label>
 
-            // Update fill bar position
-            const minPercent = (minVal / 150) * 100;
-            const maxPercent = (maxVal / 150) * 100;
-            DOM.ctcFill.style.left = minPercent + '%';
-            DOM.ctcFill.style.right = (100 - maxPercent) + '%';
+      <div class="field field-toggles">
+        <label class="check"><input type="checkbox" id="hideInterns"> Hide internships</label>
+        <label class="check"><input type="checkbox" id="onlyHired"> Only drives that hired</label>
+      </div>
 
-            // Manage z-index for overlapping thumbs
-            if (minVal > 75) {
-                DOM.ctcSliderMin.style.zIndex = '5';
-                DOM.ctcSliderMax.style.zIndex = '4';
-            } else {
-                DOM.ctcSliderMin.style.zIndex = '4';
-                DOM.ctcSliderMax.style.zIndex = '5';
-            }
-        }
+      <div class="filter-actions">
+        <button type="button" class="btn btn-ghost" id="reset">Reset</button>
+      </div>
+    </div>
+    <div class="filters-status" aria-live="polite" id="status"></div>
+  </section>
 
-        // Populate filter dropdowns in O(n log n) with optimized Set operations
-        function populateFilterDropdowns(data) {
-            // Use Map to maintain insertion order while extracting unique values
-            const categories = new Map();
-            const companies = new Map();
-            const roles = new Map();
+  <main class="page">
+    <section class="kpis" aria-label="Summary">
+      <article class="kpi">
+        <h2 class="kpi-label">Drives</h2>
+        <p class="kpi-value" id="kDrives">&ndash;</p>
+        <p class="kpi-note" id="kDrivesNote">&nbsp;</p>
+      </article>
+      <article class="kpi">
+        <h2 class="kpi-label">Companies</h2>
+        <p class="kpi-value" id="kCompanies">&ndash;</p>
+        <p class="kpi-note">unique recruiters</p>
+      </article>
+      <article class="kpi">
+        <h2 class="kpi-label">Students selected</h2>
+        <p class="kpi-value" id="kSelected">&ndash;</p>
+        <p class="kpi-note" id="kSelectedNote">&nbsp;</p>
+      </article>
+      <article class="kpi">
+        <h2 class="kpi-label">Selection rate</h2>
+        <p class="kpi-value" id="kRate">&ndash;</p>
+        <p class="kpi-note" id="kRateNote">&nbsp;</p>
+      </article>
+      <article class="kpi">
+        <h2 class="kpi-label">Median CTC</h2>
+        <p class="kpi-value" id="kMedian">&ndash;</p>
+        <p class="kpi-note" id="kMedianNote">&nbsp;</p>
+      </article>
+      <article class="kpi">
+        <h2 class="kpi-label">Highest CTC</h2>
+        <p class="kpi-value" id="kMax">&ndash;</p>
+        <p class="kpi-note" id="kMaxNote">&nbsp;</p>
+      </article>
+    </section>
 
-            // Single pass through data: O(n)
-            for (let i = 0; i < data.length; i++) {
-                const row = data[i];
-                if (row['Category']) categories.set(row['Category'], true);
-                if (row['Company Name']) companies.set(row['Company Name'], true);
-                if (row['Role']) roles.set(row['Role'], true);
-            }
+    <section class="charts" aria-label="Charts">
+      <article class="card">
+        <header class="card-head">
+          <h2>Students selected by tier</h2>
+          <p>Level 1 is the highest salary band, Level 7 is internships</p>
+        </header>
+        <div class="hbars" id="chartTier"></div>
+      </article>
+      <article class="card">
+        <header class="card-head">
+          <h2>Top recruiters by students selected</h2>
+          <p>Click a company to filter the table</p>
+        </header>
+        <div class="hbars" id="chartTop"></div>
+      </article>
+      <article class="card">
+        <header class="card-head">
+          <h2>Salary spread</h2>
+          <p>Number of drives in each CTC band (LPA)</p>
+        </header>
+        <div class="cols" id="chartCtc"></div>
+        <p class="card-foot" id="chartCtcFoot"></p>
+      </article>
+      <article class="card">
+        <header class="card-head">
+          <h2>Drives per month</h2>
+          <p>When companies visited campus. Internship drives can run a year or more before a batch graduates.</p>
+        </header>
+        <div class="cols cols-dense" id="chartMonth"></div>
+      </article>
+    </section>
 
-            // Clear existing options except first
-            const clearOptions = (selectEl) => {
-                while (selectEl.options.length > 1) {
-                    selectEl.remove(1);
-                }
-            };
+    <section class="card table-card" aria-label="Drives">
+      <header class="card-head card-head-row">
+        <div>
+          <h2>All drives</h2>
+          <p>Click a column header to sort. <span class="flag-key"><span class="flag" aria-hidden="true">!</span> marks a row with a gap in the source data.</span></p>
+        </div>
+        <button type="button" class="btn" id="exportCsv">Download CSV</button>
+      </header>
+      <div class="table-scroll">
+        <table id="table">
+          <thead>
+            <tr>
+              <th scope="col" data-sort="company" class="col-company">Company</th>
+              <th scope="col" data-sort="role" class="col-role">Role</th>
+              <th scope="col" data-sort="level">Tier</th>
+              <th scope="col" data-sort="ctc" class="num">CTC (LPA)</th>
+              <th scope="col" data-sort="elig" class="num">Cutoff</th>
+              <th scope="col" data-sort="applied" class="num">Applied</th>
+              <th scope="col" data-sort="selected" class="num">Selected</th>
+              <th scope="col" data-sort="rate" class="num">Rate</th>
+              <th scope="col" data-sort="date" class="num">Visited</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="table-foot">
+        <span id="tableCount"></span>
+        <button type="button" class="btn btn-ghost" id="showMore" hidden>Show more</button>
+      </div>
+    </section>
 
-            clearOptions(DOM.categoryFilter);
-            clearOptions(DOM.companyFilter);
-            clearOptions(DOM.roleFilter);
+    <section class="card about" aria-label="About this data">
+      <h2>About this data</h2>
+      <p>Built from three raw exports (<code>data/raw/2024.csv</code>, <code>2025.csv</code>, <code>2026.csv</code>) by <code>scripts/normalize.py</code>. That script fixes rows where commas inside a value split it across columns, merges company names spelled differently, standardises tiers, roles, salaries and dates, and drops exact duplicate rows. It never fills in a number the source didn't contain: unrecoverable values are left blank and the row is flagged.</p>
+      <ul class="about-list" id="aboutFlags"></ul>
+      <p class="muted">Selection rate = students selected &divide; students applied, counted only over drives where both numbers are known. CTC of &ldquo;0&rdquo;, &ldquo;NIL&rdquo; or &ldquo;NA&rdquo; in the source counts as not disclosed.</p>
+    </section>
+  </main>
 
-            // Add sorted options: O(n log n)
-            const addOptions = (selectEl, items) => {
-                const fragment = document.createDocumentFragment();
-                Array.from(items).sort().forEach(item => {
-                    const option = document.createElement('option');
-                    option.value = item;
-                    option.textContent = item;
-                    fragment.appendChild(option);
-                });
-                selectEl.appendChild(fragment);
-            };
+  <dialog id="tierHelp" class="dialog">
+    <h2>What the tiers mean</h2>
+    <p>Tiers are the categories the placement cell assigns to each drive. A lower level number generally means a higher salary band. Median CTC below is calculated from this data.</p>
+    <dl class="tier-list" id="tierList"></dl>
+    <p><strong>Offer type:</strong> <em>Placement</em> is a direct full-time offer. <em>ILP</em> (internship-linked placement) starts as an internship that converts to full-time. Some drives don&rsquo;t say which.</p>
+    <form method="dialog"><button class="btn">Close</button></form>
+  </dialog>
 
-            addOptions(DOM.categoryFilter, categories.keys());
-            addOptions(DOM.companyFilter, companies.keys());
-            addOptions(DOM.roleFilter, roles.keys());
-        }
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <div class="loading" id="loading">Loading placement data&hellip;</div>
 
-        // Optimized filtering in single pass: O(n) instead of O(n*m)
-        function applyFiltersAndSort() {
-            const minCriteria = parseFloat(DOM.criteriaFilter.value) || 0;
-            const minCtc = parseFloat(DOM.ctcSliderMin.value) || 0;
-            const maxCtc = parseFloat(DOM.ctcSliderMax.value) || 150;
-            const categoryValue = DOM.categoryFilter.value;
-            const companyValue = DOM.companyFilter.value;
-            const roleValue = DOM.roleFilter.value;
-            const sortValue = DOM.sortBy.value;
-
-            // Single pass filtering: O(n)
-            const filtered = allData.filter(row => {
-                // Check all conditions in one evaluation
-                if (minCriteria > 0) {
-                    const perc = extractNumericValue(row['Eligibility Percentage']);
-                    if (perc < minCriteria) return false;
-                }
-
-                const ctc = extractNumericValue(row['CTC']);
-                if (ctc < minCtc || ctc > maxCtc) return false;
-
-                if (categoryValue && row['Category'] !== categoryValue) return false;
-                if (companyValue && row['Company Name'] !== companyValue) return false;
-                if (roleValue && row['Role'] !== roleValue) return false;
-
-                return true;
-            });
-
-            // Optimized sorting: O(n log n) only on filtered results
-            if (sortValue) {
-                filtered.sort((a, b) => {
-                    switch (sortValue) {
-                        case 'ctc-high':
-                            return extractNumericValue(b['CTC']) - extractNumericValue(a['CTC']);
-                        case 'ctc-low':
-                            return extractNumericValue(a['CTC']) - extractNumericValue(b['CTC']);
-                        case 'placed-high':
-                            return (parseInt(b['Student Selected']) || 0) - (parseInt(a['Student Selected']) || 0);
-                        case 'placed-low':
-                            return (parseInt(a['Student Selected']) || 0) - (parseInt(b['Student Selected']) || 0);
-                        default:
-                            return 0;
-                    }
-                });
-            }
-
-            displayTable(filtered);
-            DOM.resultsInfo.innerHTML = `Showing <strong>${filtered.length}</strong> out of <strong>${allData.length}</strong> records`;
-        }
-
-        // Optimized table display with DocumentFragment: O(n)
-        function displayTable(data) {
-            DOM.tableBody.innerHTML = '';
-
-            if (data.length === 0) {
-                const tr = document.createElement('tr');
-                const td = document.createElement('td');
-                td.colSpan = cachedHeaders.length;
-                td.style.cssText = 'text-align: center; padding: 20px; color: #7f8c8d;';
-                td.textContent = 'No results found';
-                tr.appendChild(td);
-                DOM.tableBody.appendChild(tr);
-                DOM.dataTable.style.display = 'table';
-                return;
-            }
-
-            // Use DocumentFragment for efficient DOM insertion
-            const fragment = document.createDocumentFragment();
-
-            for (let i = 0; i < data.length; i++) {
-                const row = data[i];
-                const tr = document.createElement('tr');
-
-                for (let j = 0; j < cachedHeaders.length; j++) {
-                    const td = document.createElement('td');
-                    td.textContent = row[cachedHeaders[j]] || '-';
-                    tr.appendChild(td);
-                }
-
-                fragment.appendChild(tr);
-            }
-
-            DOM.tableBody.appendChild(fragment);
-            DOM.dataTable.style.display = 'table';
-        }
-
-        // Load CSV with optimized error handling and caching
-        async function loadData(year) {
-            DOM.loading.style.display = 'block';
-            DOM.dataTable.style.display = 'none';
-            DOM.error.innerHTML = '';
-            DOM.recordCount.innerHTML = '';
-            DOM.resultsInfo.innerHTML = '';
-            currentYear = year;
-
-            // Reset filters efficiently
-            DOM.criteriaFilter.value = '';
-            DOM.categoryFilter.options.length = 1;
-            DOM.companyFilter.options.length = 1;
-            DOM.roleFilter.options.length = 1;
-            DOM.sortBy.value = '';
-
-            try {
-                const response = await fetch(`${year}.csv`);
-                if (!response.ok) throw new Error(`Failed to load ${year}.csv`);
-
-                const csvText = await response.text();
-                const results = Papa.parse(csvText, {
-                    header: true,
-                    skipEmptyLines: true,
-                    dynamicTyping: false
-                });
-
-                allData = results.data;
-
-                if (allData.length === 0) throw new Error('No data found in CSV');
-
-                // Cache headers: O(1) lookup
-                cachedHeaders = Object.keys(allData[0]);
-
-                // Display headers once
-                DOM.headerRow.innerHTML = '';
-                const headerFragment = document.createDocumentFragment();
-                cachedHeaders.forEach(header => {
-                    const th = document.createElement('th');
-                    th.textContent = header;
-                    headerFragment.appendChild(th);
-                });
-                DOM.headerRow.appendChild(headerFragment);
-
-                // Populate filters
-                populateFilterDropdowns(allData);
-
-                // Display all data
-                displayTable(allData);
-
-                // Update statistics
-                updateStats(allData);
-
-                DOM.loading.style.display = 'none';
-                DOM.recordCount.innerHTML = `Loaded ${allData.length} records from ${year}`;
-                DOM.resultsInfo.innerHTML = `Showing <strong>${allData.length}</strong> records`;
-
-            } catch (err) {
-                DOM.loading.style.display = 'none';
-                DOM.error.innerHTML = `<strong>Error:</strong> ${err.message}`;
-                console.error(err);
-            }
-        }
-
-        // Calculate statistics in single pass: O(n)
-        function updateStats(data) {
-            let totalApplied = 0;
-            let totalSelected = 0;
-
-            for (let i = 0; i < data.length; i++) {
-                const row = data[i];
-                totalApplied += parseInt(row['Student Applied']) || 0;
-                totalSelected += parseInt(row['Student Selected']) || 0;
-            }
-
-            const selectionRate = totalApplied > 0 
-                ? ((totalSelected / totalApplied) * 100).toFixed(2) 
-                : 0;
-
-            document.getElementById('totalCompanies').textContent = data.length;
-            document.getElementById('totalApplied').textContent = totalApplied.toLocaleString();
-            document.getElementById('totalSelected').textContent = totalSelected.toLocaleString();
-            document.getElementById('selectionRate').textContent = selectionRate + '%';
-        }
-
-        // Event Listeners with debouncing for expensive operations
-        DOM.yearSelect.addEventListener('change', (e) => loadData(e.target.value));
-        DOM.ctcSliderMin.addEventListener('input', updateCtcDisplay);
-        DOM.ctcSliderMax.addEventListener('input', updateCtcDisplay);
-        
-        // Add event listeners for number inputs to sync with sliders
-        DOM.ctcMinInput.addEventListener('input', function() {
-            let val = parseFloat(this.value) || 0;
-            val = Math.max(0, Math.min(val, 150));
-            DOM.ctcSliderMin.value = val;
-            updateCtcDisplay();
-        });
-        
-        DOM.ctcMaxInput.addEventListener('input', function() {
-            let val = parseFloat(this.value) || 0;
-            val = Math.max(0, Math.min(val, 150));
-            DOM.ctcSliderMax.value = val;
-            updateCtcDisplay();
-        });
-        
-        DOM.applyBtn.addEventListener('click', applyFiltersAndSort);
-
-        DOM.resetBtn.addEventListener('click', () => {
-            DOM.criteriaFilter.value = '';
-            DOM.ctcSliderMin.value = '0';
-            DOM.ctcSliderMax.value = '150';
-            updateCtcDisplay();
-            DOM.categoryFilter.value = '';
-            DOM.companyFilter.value = '';
-            DOM.roleFilter.value = '';
-            DOM.sortBy.value = '';
-            displayTable(allData);
-            DOM.resultsInfo.innerHTML = `Showing <strong>${allData.length}</strong> records`;
-        });
-
-        // Initialize CTC slider on page load
-        updateCtcDisplay();
-        
-        // Initialize application
-        loadData('2026');
-    </script>
+  <script src="app.js" defer></script>
 </body>
 </html>
