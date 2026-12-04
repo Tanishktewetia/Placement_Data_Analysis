@@ -13,7 +13,7 @@
 
 <a href="https://placement-data-analysis.vercel.app"><img src="https://img.shields.io/badge/Open%20the%20dashboard-%E2%86%92-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open the live dashboard"></a>
 
-<sub><a href="https://placement-data-analysis.vercel.app">Live demo</a> · <a href="#-data-cleaning">How the data is cleaned</a> · <a href="#-quick-start">Run it locally</a> · <a href="https://github.com/Tanishktewetia/Placement_Data_Analysis/issues">Report a bug</a></sub>
+<sub><a href="https://placement-data-analysis.vercel.app">Live demo</a> · <a href="#-use-your-own-data">Use your own data</a> · <a href="#-data-cleaning">How the data is cleaned</a> · <a href="#-quick-start">Run it locally</a> · <a href="https://github.com/Tanishktewetia/Placement_Data_Analysis/issues">Report a bug</a></sub>
 
 <br>
 
@@ -21,7 +21,7 @@
 
 </div>
 
-Every campus placement drive from the **2024, 2025 and 2026 batches** in one fast dashboard: who recruited, which tier, what they paid, the eligibility cutoff, and how many students applied and got selected. The raw exports were messy (values split across columns, impossible counts, the same company spelled several ways), so the data is **cleaned once by a script** and then **filtered instantly in your browser**. Nothing is guessed: where the source is missing a number, the dashboard shows a gap and tells you why.
+Every campus placement drive from the **2024, 2025 and 2026 batches** in one fast dashboard: who recruited, which tier, what they paid, the eligibility cutoff, and how many students applied and got selected. The raw exports were messy (values split across columns, impossible counts, the same company spelled several ways), so the data is **cleaned once by a script** and then **filtered instantly in your browser**. Nothing is guessed: where the source is missing a number, the dashboard shows a gap and tells you why. Have data for another batch or college? **Upload your own CSV**, and it is cleaned the same way, right in your browser.
 
 <img src="docs/assets/divider.svg" width="100%" alt="">
 
@@ -64,7 +64,27 @@ Rows with missing source data carry a **!** marker that says exactly what's miss
 <td valign="top">
 
 ### 📱 Anywhere, light or dark
-Responsive down to phone width, dark mode that follows your system, a sortable table and a one-click CSV export of the current view.
+Responsive down to phone width, dark mode that follows your system, and a sortable table. Charts work with the keyboard too.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 📤 Your own CSVs
+Drop in the export for a new batch, or any CSV with a Company column. It is cleaned with the same rules, and every chart and filter switches to it.
+
+</td>
+<td valign="top">
+
+### 🔁 CSV in, CSV out
+Download the current view as a CSV and upload it again unchanged. A template shows which columns the dashboard reads.
+
+</td>
+<td valign="top">
+
+### 🔒 Private by design
+No backend and no tracking. Uploaded files are cleaned on your device and remembered only in your browser.
 
 </td>
 </tr>
@@ -117,9 +137,11 @@ Have the export for a newer batch, or another college's numbers? Click **Upload 
 
 ## 🏗️ Architecture
 
-<p align="center"><img src="docs/assets/architecture.svg" width="100%" alt="Architecture: three raw CSVs are cleaned by scripts/normalize.py into placements.json and placements_clean.csv, served as static files; in the browser app.js fetches the JSON once, filters in a single pass, aggregates and renders KPIs, charts and the table"></p>
+<p align="center"><img src="docs/assets/architecture.svg" width="100%" alt="Architecture: three raw CSVs are cleaned by scripts/normalize.py into placements.json and placements_clean.csv, served as static files; in the browser app.js fetches the JSON once, filters in a single pass, aggregates and renders KPIs, charts and the table. An optional lane shows an uploaded CSV cleaned in the browser by normalize.js and handed to app.js"></p>
 
 The heavy work happens **once, at build time**, in `scripts/normalize.py`. The site is just static files: the browser downloads one 116 KB JSON file and does all filtering and charting in memory. There is no server, no database and no third-party script.
+
+Uploads take a second path through the same pipeline. When you add a file, the page loads `normalize.js`, a JavaScript port of the cleaning script. It cleans the file on your device, then hands the records to `app.js` exactly as if they had come from `placements.json`. `scripts/check_normalizer.mjs` keeps the two cleaners in step: the JavaScript port has to rebuild `placements.json` byte for byte.
 
 ### What happens when you change a filter
 
